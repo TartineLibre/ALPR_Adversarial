@@ -1,0 +1,20 @@
+LPIPS (Learned Perceptual Image Patch Similarity)
+================================================
+
+LPIPS is a modern perceptual similarity metric that uses Deep Learning to judge how similar two images look to a human eye.
+
+Why LPIPS is better than SSIM:
+------------------------------
+1. Human-like Judgment: SSIM and PSNR are mathematical formulas that can be "fooled" by simple shifts or blurs. LPIPS uses a pre-trained neural network (vgg16) to compare images, which better mimics the human visual system.
+2. Robustness: LPIPS is less sensitive to pixel-wise noise and more sensitive to structural changes that humans actually notice.
+3. Industry Standard: It is widely used in high-end computer vision research (GANs, NeRF, etc.) to ensure visual quality.
+
+Interpreting the Score:
+-----------------------
+- lower is better (0.0 means identical).
+- Values < 0.05 generally indicate high perceptual quality (imperceptible noise).
+- Values > 0.1 indicate noticeable artifacts.
+
+In this project:
+----------------
+LPIPS is now automatically calculated for every adversarial perturbation if the `lpips` library is installed. It provides a more accurate "invisibility score" for your stickers than SSIM alone.

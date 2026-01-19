@@ -1,0 +1,28 @@
+Enhancement Options for Higher Evasion Rates
+============================================
+
+Achieving a 75% evasion/interference rate is a significant milestone. To push this further toward 90-100%, consider the following optimizations:
+
+1. Increase the "Attack Budget" (Hyperparameters)
+-----------------------------------------------
+- Perturbation Strength (epsilon): Increase from 0.3 to 0.4 or 0.5. This gives the attack more room to distort features. (Trade-off: Lower SSIM).
+- Max Iterations: Increase iterations (e.g., from 10 to 50 or 100) to allow the PGD algorithm more time to find a deeper local minimum for loss.
+
+2. Strengthen the Surrogate Model
+---------------------------------
+- Higher Accuracy: A more accurate surrogate provides cleaner gradients. Consider training for more epochs or using a more powerful backbone (ResNet50, Vision Transformer).
+- Ensemble Attacks: Generate noise that fools multiple different surrogate architectures simultaneously. This is the most effective way to improve black-box transferability.
+
+3. Tweak Hybrid Loss Weights
+----------------------------
+In 'gradient_proxy.py', adjust the balance between Recognition Confusion and Detection Evasion:
+- det_weight: Increase this weight (e.g., from 0.1 to 0.5) to prioritize making the plate entirely invisible to the detector over simply causing OCR errors.
+
+4. Direct Feature Disruption
+----------------------------
+- Feature L2 Distance: Instead of just targeting characters, force the internal feature maps of the surrogate to deviate as much as possible from the 'clean' representation.
+- Layer Targeting: Focus the attack on early CNN layers that detect edges and corners, as disrupting these can prevent the ALPR from even localizing the plate.
+
+5. Adaptive Epsilon (Region Sensitivity)
+----------------------------------------
+- Apply more perturbation strength on high-contrast areas (character edges) and less on flat backgrounds. This "hides" the noise in the natural details of the plate, allowing for a higher total epsilon while maintaining high SSIM.

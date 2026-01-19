@@ -15,13 +15,14 @@ def train_surrogate(
     output_path: str | Path,
     epochs: int = 20,
     batch_size: int = 32,
-    lr: float = 0.001
+    lr: float = 0.001,
+    backbone: str = "resnet18"
 ):
     """
     Train a surrogate model on the local dataset.
     """
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"🚀 Training on {device}")
+    print(f"🚀 Training {backbone} on {device}")
     
     # 1. Setup Data
     transform = get_transforms()
@@ -33,7 +34,6 @@ def train_surrogate(
     train_ds, val_ds = torch.utils.data.random_split(dataset, [train_size, val_size])
     
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
-    # val_loader = DataLoader(val_ds, batch_size=batch_size) # Not strictly needed for this quick proof of concept but good practice
     
     print(f"📊 Dataset: {len(dataset)} images found.")
     print(f"   Train: {len(train_ds)}, Val: {len(val_ds)}")
@@ -43,7 +43,7 @@ def train_surrogate(
         return
 
     # 2. Setup Model
-    model = SurrogateALPR(max_len=10).to(device)
+    model = SurrogateALPR(max_len=10, backbone=backbone).to(device)
     
     # 3. Optimization
     optimizer = optim.Adam(model.parameters(), lr=lr)
@@ -62,15 +62,14 @@ def train_surrogate(
         
         for batch_idx, batch in enumerate(train_loader):
             images = batch["image"].to(device)
-            labels = batch["label"].to(device) # [B, max_len]
+            labels = batch["label"].to(device) 
             
             optimizer.zero_grad()
             
             # Forward
-            outputs = model(images) # [B, max_len, num_classes]
+            outputs = model(images) 
             
             # Loss computation
-            # Flatten to [B*max_len, num_classes] for CrossEntropy
             loss = criterion(outputs.view(-1, model.num_classes), labels.view(-1))
             
             loss.backward()
@@ -80,7 +79,7 @@ def train_surrogate(
             
             # Accuracy metric
             preds = torch.argmax(outputs, dim=2)
-            mask = labels != 36 # Ignore padding (36 is padding index)
+            mask = labels != 36 
             correct_chars += (preds[mask] == labels[mask]).sum().item()
             total_chars += mask.sum().item()
             
@@ -101,6 +100,7 @@ if __name__ == "__main__":
     parser.add_argument("--data", type=str, required=True, help="Path to State-wise_OLX folder")
     parser.add_argument("--output", type=str, default="models/surrogate_best.pt")
     parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument("--backbone", type=str, default="resnet18", choices=["resnet18", "resnet50", "vgg16"])
     args = parser.parse_args()
     
-    train_surrogate(args.data, args.output, args.epochs)
+    train_surrogate(args.data, args.output, args.epochs, backbone=args.backbone)

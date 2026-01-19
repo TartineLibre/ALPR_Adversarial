@@ -56,11 +56,15 @@ class Config:
     
     # Perturbation parameters
     perturbation_strength: float = 0.3
-    max_iterations: int = 50
+    max_iterations: int = 30
     population_size: int = 20
     
-    # Surrogate Model
-    surrogate_path: Path = Path("models/surrogate_best.pt")
+    # Surrogate Model Ensemble
+    surrogates: List[Dict[str, str]] = field(default_factory=lambda: [
+        {"path": "models/surrogate_best.pt", "backbone": "resnet18"},
+        {"path": "models/surrogate_resnet50.pt", "backbone": "resnet50"}
+    ])
+    surrogate_path: Path = Path("models/surrogate_best.pt") # Legacy support
     
     # Printability
     color_gamut: str = "cmyk"
@@ -69,12 +73,28 @@ class Config:
     svg_resolution: int = 300
     
     # Evaluation
-    eval_metrics: List[str] = field(default_factory=lambda: ["ssim", "psnr"])
+    eval_metrics: List[str] = field(default_factory=lambda: ["ssim", "psnr", "lpips"])
     target_detection_rate: float = 0.2  # Target <20% detection
     
     # Misc
     random_seed: int = 42
     verbose: bool = True
+    
+    def __post_init__(self):
+        """Resolve paths after initialization."""
+        root = get_project_root()
+        
+        # Path fields
+        for field_name in ["input_dir", "output_dir", "alpr_sdk_path"]:
+            p = Path(getattr(self, field_name))
+            if not p.is_absolute():
+                setattr(self, field_name, root / p)
+                
+        # Ensemble paths
+        for surrogate in self.surrogates:
+            p = Path(surrogate["path"])
+            if not p.is_absolute():
+                surrogate["path"] = str(root / p)
     
     @classmethod
     def from_yaml(cls, path: str | Path) -> "Config":
@@ -91,6 +111,13 @@ class Config:
                     data[key] = project_root / p
                 else:
                     data[key] = p
+        
+        # Resolve ensemble surrogate paths
+        if "surrogates" in data:
+            for surrogate in data["surrogates"]:
+                p = Path(surrogate["path"])
+                if not p.is_absolute():
+                    surrogate["path"] = str(project_root / p)
         
         return cls(**data)
     

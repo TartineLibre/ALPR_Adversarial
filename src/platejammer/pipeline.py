@@ -19,7 +19,6 @@ class AttackPipeline:
     """Main pipeline for generating adversarial attacks on license plates."""
     
     def __init__(self, config: Config):
-        print("DEBUG: Entering AttackPipeline.__init__")
         """Initialize attack pipeline.
         
         Args:
@@ -105,7 +104,10 @@ class AttackPipeline:
         print(f"  Detection evasion rate: {summary['detection_evasion_rate']:.1%}")
         print(f"  Recognition confusion rate: {summary['recognition_confusion_rate']:.1%}")
         print(f"  Avg confidence reduction: {summary['avg_confidence_reduction']:.3f}")
-        print(f"  Avg SSIM: {summary['avg_ssim']:.3f}")
+        if 'avg_lpips' in summary:
+            print(f"  Visual Quality (LPIPS): {summary['avg_lpips']:.4f}")
+        elif 'avg_ssim' in summary:
+            print(f"  Visual Quality (SSIM): {summary['avg_ssim']:.3f}")
         print(f"  Summary saved to: {summary_path}\n")
         
         return summary
@@ -292,6 +294,7 @@ class AttackPipeline:
                 "avg_confidence_reduction": 0.0,
                 "avg_ssim": 0.0,
                 "avg_psnr": 0.0,
+                "avg_lpips": 0.0,
                 "config": self.config.to_dict()
             }
         
@@ -308,15 +311,22 @@ class AttackPipeline:
             r["attack_metrics"]["confidence_reduction"]
             for r in results
         ]
-        ssims = [r["perceptual_metrics"]["ssim"] for r in results]
-        psnrs = [r["perceptual_metrics"]["psnr"] for r in results]
+        ssims = [r["perceptual_metrics"].get("ssim", 0.0) for r in results]
+        psnrs = [r["perceptual_metrics"].get("psnr", 0.0) for r in results]
+        lpips_vals = [r["perceptual_metrics"].get("lpips") for r in results]
+        lpips_vals = [v for v in lpips_vals if v is not None]
         
-        return {
+        summary = {
             "total_images": len(results),
             "detection_evasion_rate": float(np.mean(detection_evasions)),
             "recognition_confusion_rate": float(np.mean(recognition_confusions)),
             "avg_confidence_reduction": float(np.mean(confidence_reductions)),
             "avg_ssim": float(np.mean(ssims)),
             "avg_psnr": float(np.mean(psnrs)),
-            "config": self.config.to_dict()
         }
+        
+        if lpips_vals:
+            summary["avg_lpips"] = float(np.mean(lpips_vals))
+            
+        summary["config"] = self.config.to_dict()
+        return summary

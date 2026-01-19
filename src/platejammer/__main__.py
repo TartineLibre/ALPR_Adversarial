@@ -8,6 +8,10 @@ from pathlib import Path
 # Disable CUDA globally to avoid conflict with ultimateALPR-SDK (OpenCL/GPGPU)
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
+import warnings
+# Suppress torchvision warnings from third-party libraries like LPIPS
+warnings.filterwarnings("ignore", category=UserWarning, module="torchvision.models._utils")
+
 from .config import Config
 from .pipeline import AttackPipeline
 
@@ -126,14 +130,16 @@ def run_demo(args):
     
     print("\n📊 Demo Results:")
     print(f"  Detection evasion rate: {summary['detection_evasion_rate']:.1%}")
-    print(f"  Visual quality (SSIM): {summary['avg_ssim']:.3f}")
+    if 'avg_lpips' in summary:
+        print(f"  Visual quality (LPIPS): {summary['avg_lpips']:.4f}")
+    else:
+        print(f"  Visual quality (SSIM): {summary['avg_ssim']:.3f}")
     print(f"\n  Output saved to: {config.output_dir}/")
 
 
 def run_generate(args):
     """Run attack generation."""
     print("⚡ Generating Adversarial Attacks\n", flush=True)
-    print("DEBUG: Reached run_generate line 132", flush=True)
     
     # Load or create config
     if args.config:

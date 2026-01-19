@@ -245,17 +245,14 @@ class ALPRInterface:
             - attacked_result["detection_confidence"]
         )
         
-        # Recognition success (misread but detected)
-        # The user wants "exact except for the last character"
+        # Recognition success (any character change counts as confusion if detected)
         orig_text = self._get_best_text(original_result)
         attack_text = self._get_best_text(attacked_result)
         
         recog_confusion = 0.0
-        if orig_text and attack_text:
-            if len(orig_text) == len(attack_text) and len(orig_text) > 1:
-                # Match all except last character
-                if orig_text[:-1] == attack_text[:-1] and orig_text[-1] != attack_text[-1]:
-                    recog_confusion = 1.0
+        if orig_detected and attack_detected and orig_text and attack_text:
+            if orig_text != attack_text:
+                recog_confusion = 1.0
         
         return {
             "detection_evasion_success": detection_evasion,

@@ -78,10 +78,12 @@ class AdversarialAttack(ABC):
             perturbed: Perturbed image
             
         Returns:
-            Dictionary of metrics (ssim, psnr)
+            Dictionary of metrics (ssim, psnr, lpips)
         """
         from skimage.metrics import structural_similarity as ssim
         from skimage.metrics import peak_signal_noise_ratio as psnr
+        import torch
+        import torchvision.transforms as T
         
         orig_arr = np.array(original)
         pert_arr = np.array(perturbed)
@@ -90,14 +92,46 @@ class AdversarialAttack(ABC):
         if orig_arr.shape != pert_arr.shape:
             pert_arr = np.array(perturbed.resize(original.size))
         
-        # Calculate metrics
+        # Calculate classical metrics
         ssim_val = ssim(orig_arr, pert_arr, channel_axis=2, data_range=255)
         psnr_val = psnr(orig_arr, pert_arr, data_range=255)
         
-        return {
+        results = {
             "ssim": float(ssim_val),
             "psnr": float(psnr_val)
         }
+        
+        # Calculate LPIPS if possible
+        try:
+            import lpips
+            # Initialize model (lazy loading)
+            if not hasattr(self, '_lpips_model'):
+                self._lpips_model = lpips.LPIPS(net='vgg', verbose=False)
+            
+            # Prepare tensors [-1, 1]
+            transform = T.Compose([
+                T.ToTensor(),
+                T.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5])
+            ])
+            
+            # Ensure images are in correct format for transform
+            img1 = original.convert('RGB')
+            img2 = perturbed.convert('RGB')
+            if img1.size != img2.size:
+                img2 = img2.resize(img1.size)
+                
+            t1 = transform(img1).unsqueeze(0)
+            t2 = transform(img2).unsqueeze(0)
+            
+            with torch.no_grad():
+                lpips_val = self._lpips_model(t1, t2).item()
+            
+            results["lpips"] = float(lpips_val)
+        except Exception as e:
+            # Fallback if lpips fails or is not installed
+            pass
+            
+        return results
     
     def serialize(self) -> Dict[str, Any]:
         """Serialize attack configuration for metadata.
