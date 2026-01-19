@@ -1,0 +1,18 @@
+SSIM (Structural Similarity Index Measure)
+===========================================
+
+SSIM is a perception-based model used to measure the similarity between two images.
+Unlike simpler metrics like MSE (Mean Squared Error) or PSNR (Peak Signal-to-Noise Ratio) which only compare pixel-level differences, SSIM is designed to mimic the human visual system by focusing on the "structure" of the image.
+
+Key Factors:
+1. Luminance (Average brightness)
+2. Contrast (Variance of pixel values)
+3. Structure (Inter-dependencies of pixels in local neighborhoods)
+
+Interpreting the Score:
+- 1.0: Identical images.
+- 0.95 to 0.99: High-quality similarity (Humanly indistinguishable).
+- < 0.8: Noticeable distortions.
+
+Role in Plate Jammer:
+Ensures that adversarial perturbations remain visually imperceptible to humans while effectively fooling machine vision systems. In our tests, an SSIM > 0.99 indicates the attack is invisible to the human eye.

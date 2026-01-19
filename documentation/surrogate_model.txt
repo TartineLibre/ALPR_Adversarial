@@ -1,0 +1,20 @@
+Surrogate Model & Gradient Proxy Attack
+========================================
+
+Architecture: ResNet18 + Multi-Head Classifier
+----------------------------------------------
+
+The surrogate model (Proxy ALPR) is a differentiable model used to generate white-box adversarial examples.
+
+1. Backbone (ResNet18):
+A standard Convolutional Neural Network (CNN) pre-trained on ImageNet. It is responsible for extracting high-dimensional visual features from the plate image.
+
+2. Classification Heads:
+The final layer of ResNet is replaced by 10 parallel 'Linear' heads. Each head predicts a character for a specific position on the plate (up to 10 characters).
+
+Attack Strategy: PGD (Projected Gradient Descent)
+-----------------------------------------------
+
+1. Differentiability: Because the model is a shadow of the real ALPR, we can use 'Backpropagation' to find exactly which pixels most influence the characters.
+2. Transferability: By attacking this proxy, the resulting perturbations tend to transfer successfully to black-box systems like ultimateALPR-SDK because they share similar visual feature extraction logic.
+3. Optimization: The algorithm 'nudges' pixels iteratively to maximize character prediction error while staying within a small distance (epsilon) from the original image to maintain visual quality and printability.

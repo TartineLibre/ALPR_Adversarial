@@ -1,0 +1,27 @@
+Adversarial Attack Logic
+========================
+
+The "GradientProxyAttack" is a high-precision search for invisible weaknesses in machine vision.
+
+1. Target Isolation
+-------------------
+The attack focuses exclusively on the license plate. By using coordinate-based masking, perturbations are applied only where the ALPR engine concentrates its attention, minimizing visual impact on the rest of the vehicle.
+
+2. Sensitivity Mapping (Gradients)
+----------------------------------
+The attack 'models' the vulnerability of the image by calculating gradients against a Surrogate ALPR. This map reveals which pixels, if changed even slightly, will have the most significant impact on the ALPR's confidence.
+
+3. Directional Noise
+--------------------
+Unlike random noise, our attack uses 'Directional Noise'. If the gradient indicates that darkening a specific pixel makes an 'O' look more like a 'Q' to the machine, the attack intentionally darkens that pixel.
+
+4. Constraint Modeling (Epsilon)
+-------------------------------
+To remain invisible to the human eye, the attack enforces a strict constraint called Epsilon (ε). This ensures that no pixel changes its color by more than a tiny, predefined threshold. This keeps the SSIM (Structural Similarity) close to 1.0.
+
+5. Iterative Refinement (PGD)
+-----------------------------
+The attack uses Projected Gradient Descent (PGD), taking multiple tiny steps toward the highest error. After each step, it 'projects' the image back into the valid epsilon range. This iterative process finds the most effective adversarial pattern possible within human visibility limits.
+
+Summary:
+The attack models the ALPR as a mathematical function to be inverted. It doesn't hide the plate; it makes the plate mathematically 'unlabeled' or 'mislabeled' for the CV engine while remaining a normal plate for humans.

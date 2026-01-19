@@ -1,0 +1,18 @@
+ALPR Evaluation System
+======================
+
+The adversarial attack effectiveness is evaluated against the ultimateALPR-SDK.
+
+Details:
+- SDK: ultimateALPR-SDK by Doubango Telecom.
+- Platform: Windows x64.
+- Capability: Deep learning-based license plate detection and recognition (OCR).
+- Integration: Directly integrated into the pipeline via the 'ALPRInterface' class in 'src/platejammer/alpr_interface.py'.
+
+Workflow:
+Every generated adversarial image is passed through this SDK. Success is measured by:
+1. Detection Evasion: The SDK fails to find the plate.
+2. Recognition Confusion: The SDK misreads the characters (e.g., misreading the last character).
+3. Confidence Reduction: The SDK is less certain about its prediction.
+
+The current "GradientProxyAttack" achieved a 40.5% detection evasion rate against this professional-grade system.

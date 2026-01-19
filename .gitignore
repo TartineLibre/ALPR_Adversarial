@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# Models and large binaries
+*.pt
+*.pth
+*.weights
+
+# Local output and results
+output/
+final_verify/
+surrogate_test*/
+
+# Environment and SDKs
+.env
+.venv
+venv/
+*ultimateALPR-SDK*/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Diagnostic files
+debug_alpr.json
+short_path.txt

@@ -1,0 +1,32 @@
+# Detection Evasion Configuration
+# Optimized for preventing ALPR from detecting license plates
+
+# Paths
+input_dir: "../content/data/train"
+output_dir: "output/detection_evasion"
+alpr_sdk_path: "../plate recognition 2/ultimateALPR-SDK"
+
+# Attack configuration
+attack_mode: "detection_evasion"
+attack_method: "patternsearch"
+
+# Perturbation parameters
+perturbation_strength: 0.4
+max_iterations: 50
+population_size: 20
+
+# Printability constraints
+color_gamut: "cmyk"
+smoothness_weight: 0.5
+svg_export: true
+svg_resolution: 300
+
+# Evaluation
+eval_metrics:
+  - "ssim"
+  - "psnr"
+target_detection_rate: 0.2  # Target < 20% detection
+
+# Misc
+random_seed: 42
+verbose: true
