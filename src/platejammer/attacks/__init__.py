@@ -3,6 +3,8 @@
 from .base import AdversarialAttack, ATTACK_REGISTRY, register_attack, get_attack
 from .pattern_search import PatternSearchAttack
 from .gradient_proxy import GradientProxyAttack
+from .universal import UniversalAttack
+from .patch import PatchAttack
 
 __all__ = [
     "AdversarialAttack",
@@ -10,5 +12,7 @@ __all__ = [
     "register_attack",
     "get_attack",
     "PatternSearchAttack",
-    "GradientProxyAttack"
+    "GradientProxyAttack",
+    "UniversalAttack",
+    "PatchAttack"
 ]

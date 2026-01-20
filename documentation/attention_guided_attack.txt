@@ -1,0 +1,41 @@
+ATTENTION-GUIDED ADVERSARIAL ATTACK
+==================================
+
+The Attention-Guided Attack (implemented in Phase 15) is a sophisticated optimization strategy that uses the neural network’s own internal logic against it. Instead of spreading adversarial noise across the entire license plate, this method identifies exactly where the model is looking and concentrates the attack there.
+
+1. THE CORE TECHNOLOGY: GRAD-CAM
+--------------------------------
+The engine behind this method is Grad-CAM (Gradient-weighted Class Activation Mapping).
+
+* How it works: When a surrogate model (like ResNet50) looks at a license plate, it doesn't "see" every pixel equally. It focuses on specific features—the curves of letters, the sharp edges of numbers, or the rectangular boundary of the plate itself.
+* The Heatmap: Grad-CAM looks at the gradients flowing into the final convolutional layer. It produces a heatmap where "hot" areas (red/yellow) indicate pixels that contributed most to the model's prediction.
+
+2. HOW THE ATTACK USES ATTENTION
+--------------------------------
+In the Plate Jammer implementation, this heatmap is integrated into the optimization loop:
+
+A. LOSS WEIGHTING
+Instead of a simple Cross-Entropy loss, we use an Attention-Weighted Loss.
+* If the model is highly certain about a character because it's looking at a specific set of pixels, we multiply the loss by the "attention score" of those pixels.
+* This forces the optimizer to prioritize destroying the features the model relies on most.
+
+B. SPATIAL TARGETING (Phase 15b Concept)
+This takes guidance a step further by physically masking the noise:
+* Noise = Optimized_Delta * Attention_Map
+* This ensures that 100% of adversarial "energy" is physically located on the character edges that the model is looking at.
+
+3. ADVANTAGES OVER UNIFORM NOISE
+--------------------------------
+* Efficiency: You don't need to perturb 1,000 pixels if corrupting 50 "high-attention" pixels achieves the same goal.
+* Stealth: By hiding noise inside the "hot zones" (the characters), the perturbations are naturally masked by existing high-contrast details.
+* Detection Evasion: This method is incredibly effective at hiding the plate. By attacking the regions the "Detector" uses to identify a license plate, the ALPR system often fails to even realize there is a car in the image.
+
+4. OBSERVED RESULTS (N=37)
+--------------------------
+* Detection Evasion: 24.3% (Significant improvement over the 5% baseline).
+* Recognition Confusion: 43.2% (Effective, but sometimes traded off for detection evasion).
+* Stealth (LPIPS): 0.0012 (Maintains near-perfect visual imperceptibility).
+
+SUMMARY
+-------
+Attention-Guided attacks turn the model’s "eyes" into its greatest weakness by targeting the specific features it depends on for classification and detection.

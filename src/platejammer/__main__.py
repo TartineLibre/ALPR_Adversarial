@@ -68,7 +68,7 @@ Examples:
     gen_parser.add_argument(
         "--attack-method",
         type=str,
-        choices=["patternsearch", "evolutionary", "texture", "gradient_proxy"],
+        choices=["patternsearch", "evolutionary", "texture", "gradient_proxy", "universal", "patch"],
         default="patternsearch",
         help="Attack method to use"
     )
@@ -89,6 +89,26 @@ Examples:
         action="store_true",
         help="Enable verbose output"
     )
+
+    # Train UAP command
+    uap_parser = subparsers.add_parser("train-uap", help="Train Universal Adversarial Perturbation")
+    uap_parser.add_argument(
+        "--data",
+        type=str,
+        required=True,
+        help="Path to training dataset"
+    )
+    uap_parser.add_argument(
+        "--output",
+        type=str,
+        help="Path to save UAP pattern"
+    )
+    uap_parser.add_argument(
+        "--epochs",
+        type=int,
+        default=5,
+        help="Number of training epochs"
+    )
     
     args = parser.parse_args()
     
@@ -101,6 +121,8 @@ Examples:
         run_demo(args)
     elif args.command == "generate":
         run_generate(args)
+    elif args.command == "train-uap":
+        run_train_uap(args)
     else:
         parser.print_help()
 
@@ -176,6 +198,25 @@ def run_generate(args):
         traceback.print_exc()
         sys.exit(1)
 
+
+def run_train_uap(args):
+    """Train Universal Adversarial Perturbation."""
+    import torch
+    from torch.utils.data import DataLoader
+    from .utils.dataset import PlateDataset, get_transforms
+    from .attacks.universal import UniversalAttack
+    
+    config = Config()
+    if args.output:
+        config.uap_path = Path(args.output)
+    
+    # Setup Data
+    transform = get_transforms()
+    dataset = PlateDataset(args.data, transform=transform)
+    dataloader = DataLoader(dataset, batch_size=4, shuffle=True)
+    
+    attack = UniversalAttack(config=config)
+    attack.train_uap(dataloader, epochs=args.epochs)
 
 if __name__ == "__main__":
     main()

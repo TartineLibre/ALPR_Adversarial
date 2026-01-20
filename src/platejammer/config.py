@@ -59,12 +59,17 @@ class Config:
     max_iterations: int = 30
     population_size: int = 20
     
+    # Patch Attack Parameters
+    patch_count: int = 8
+    patch_size: float = 0.15  # Proportion of plate size (0.1 = 10%)
+    
     # Surrogate Model Ensemble
     surrogates: List[Dict[str, str]] = field(default_factory=lambda: [
         {"path": "models/surrogate_best.pt", "backbone": "resnet18"},
         {"path": "models/surrogate_resnet50.pt", "backbone": "resnet50"}
     ])
     surrogate_path: Path = Path("models/surrogate_best.pt") # Legacy support
+    uap_path: Path = Path("models/uap_pattern.pt")
     
     # Printability
     color_gamut: str = "cmyk"
@@ -85,7 +90,7 @@ class Config:
         root = get_project_root()
         
         # Path fields
-        for field_name in ["input_dir", "output_dir", "alpr_sdk_path"]:
+        for field_name in ["input_dir", "output_dir", "alpr_sdk_path", "uap_path"]:
             p = Path(getattr(self, field_name))
             if not p.is_absolute():
                 setattr(self, field_name, root / p)

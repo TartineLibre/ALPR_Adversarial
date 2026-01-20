@@ -1,68 +1,74 @@
 # Plate Jammer
 
-Adversarial attack tool for evading ALPR (Automatic License Plate Recognition) systems through optimized perturbations designed to be printable for real-world deployment.
+Plate Jammer is an experimental tool designed for research into the adversarial robustness of Automatic License Plate Recognition (ALPR) systems. It generates optimized perturbations and patches that are physically printable and designed to disrupt both detection and character recognition logic.
 
-## 🎯 Purpose
+## Purpose
 
-Generate adversarial noise patterns that prevent ALPR systems from detecting license plates while remaining visually imperceptible to humans. Optimized for **detection evasion** with printable SVG output.
+The primary goal is the generation of specialized noise patterns that evade commercial ALPR systems. These attacks are optimized to be visually subtle while maintaining a high success rate against neural network-based detectors and OCR engines.
 
-## 🚀 Quick Start
+## Quick Start
 
+### Installation
+Dependencies can be installed via the requirements file:
 ```bash
-# Install dependencies
 pip install -r requirements.txt
+```
 
-# Run demo on sample data (State-wise_OLX/AP)
+### Basic Usage
+The framework can be executed from the src directory.
+
+Run a demonstration on sample data:
+```bash
 cd src
 python -m platejammer demo
+```
 
-# Generate adversarial attack on specific folder
+Process a custom target directory:
+```bash
 python -m platejammer generate --input ../../content/data/State-wise_OLX/MH
 ```
+Results are exported by default to the output directory.
 
-All results are saved by default to `plate jammer/output/`.
+## Core Capabilities
 
-## 📋 Features
+The current implementation includes the following features:
 
-- **Detection Evasion**: Prevent ALPR from detecting license plate regions
-- **SVG Export**: Generate printable vector graphics for physical deployment
-- **Black-Box Optimization**: Works without requiring ALPR gradients
-- **Printability Constraints**: CMYK color gamut, smoothness penalties
-- **Human Imperceptibility**: Maintains visual quality (SSIM, PSNR metrics)
+Detection Evasion and Recognition Confusion: Dual-objective optimization to either hide the plate region entirely or corrupt the OCR results for specific characters.
 
-## 🔧 Attack Methods
+Stealth Patch Attack (v4): The state-of-the-art configuration within this toolkit. It uses a combination of semi-transparent geometric primitives and high-frequency adversarial noise with an LPIPS distance constraint under 0.001.
 
-1. **Pattern Search**: Strategic placement of shapes and textures
-2. **Evolutionary Optimization**: Population-based search for optimal perturbations
-3. **Adversarial Textures**: Natural-looking degradation patterns
+Ensemble Optimization: The system averages gradients across ResNet and VGG surrogate backbones to improve black-box transferability to commercial engines.
 
-## 📁 Project Structure
+Attention Guidance: Identifies and targets character-critical regions using GradCAM heatmaps to maximize the impact of limited noise budgets.
 
-```
+Printable Asset Export: High-resolution vector output (SVG) for the production of physical stickers.
+
+## Available Attack Methods
+
+1. Patch Attack: Differentiable shape and noise optimization. This is the primary method for high-fidelity evasion.
+2. Universal Adversarial Perturbations (UAP): Generation of static patterns applicable across large datasets.
+3. Evolutionary Search: A gradient-free approach used for optimizing complex textures and patterns.
+4. Attention Targeting: Specifically focuses perturbations on the most critical OCR features identified by the surrogates.
+
+## Project Layout
+
 plate jammer/
-├── src/platejammer/          # Main package
-│   ├── attacks/              # Attack implementations
-│   ├── utils/                # Helper utilities
-│   ├── config.py             # Configuration
-│   ├── pipeline.py           # Attack pipeline
-│   └── alpr_interface.py     # ALPR SDK wrapper
-├── tests/                    # Unit tests
-├── examples/                 # Example scripts
-├── configs/                  # Configuration files
-└── output/                   # Generated results
-```
+- src/platejammer/      : Main implementation and logic
+- models/               : Weights for surrogate networks
+- documentation/        : Technical specifications and examples
+- configs/              : Attack parameter definitions
+- tests/                : Basic verification suite
 
-## ⚖️ Ethics & Responsible Use
+## Ethics and Legal Notice
 
-This tool is designed **strictly for adversarial robustness research** and security testing of ALPR systems. Users must:
-- Comply with all local laws and regulations
-- Use only for authorized security research
-- Not deploy for illegal evasion purposes
-- Responsibly disclose vulnerabilities found
+This software is developed strictly for academic and security research purposes. Any use of this tool must comply with local laws and regulations. The authors do not endorse the use of this software for illegal activities or the evasion of legitimate law enforcement systems.
 
-See [ETHICS.md](ETHICS.md) for detailed guidelines.
+## Resources and References
 
-## 📚 References
+Dataset:
+https://www.kaggle.com/datasets/saisirishan/indian-vehicle-dataset?resource=download
 
-- **PlateShapez**: Baseline perturbation framework
-- **ultimateALPR-SDK**: Target ALPR system for testing
+ALPR Testing (ultimateALPR-SDK):
+https://github.com/DoubangoTelecom/ultimateALPR-SDK/blob/master/samples/python/recognizer/README.md
+
+PlateShapez: Original research framework for plate perturbations.

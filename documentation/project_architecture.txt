@@ -1,0 +1,58 @@
+PLATE JAMMER: SYSTEM ARCHITECTURE
+================================
+
+The Plate Jammer system is built as a modular adversarial research framework. It decouples surrogate modeling, attack optimization, and black-box verification into distinct layers.
+
+1. DIRECTORY STRUCTURE OVERVIEW
+-------------------------------
+
+/plate jammer/
+|-- src/                : All executable source code.
+|   |-- platejammer/    : The primary Python package.
+|   \-- aggregate_results.py : Post-processing script for large batch analysis.
+|-- models/             : Repository for .pt binary weights (ResNet18, ResNet50, VGG).
+|-- configs/            : Attack parameter presets (stealth, evasion, targeted).
+|-- documentation/      : Technical specs, theory, and attack examples.
+|-- tests/              : Unit and integration tests for core logic.
+|-- requirements.txt    : Dependency list (Torch, OpenCV, LPIPS).
+\-- README.md           : Overview and quick-start instructions.
+
+
+2. CORE PACKAGE MODULES (src/platejammer/)
+------------------------------------------
+
+ATTACKS/ (The Optimization Engine)
+- base.py           : Abstract class for all attack implementations.
+- gradient_proxy.py : Implements PGD using ensemble gradient averaging.
+- patch.py          : Primary module for differentiable shape (rect/circle) generation.
+- universal.py      : Supports Universal Adversarial Perturbations (UAP).
+
+MODELS/ (The Surrogate System)
+- surrogate.py      : Defines the multi-backbone CNN architecture for white-box proxies.
+- attention.py      : Implements GradCAM for spatial attention extraction.
+
+UTILS/ (Data Management)
+- dataset.py        : PyTorch Loaders for license plate images and metadata.
+- xml_labels.py     : Parser for Pascal VOC / XML plate annotations.
+- yolo_labels.py    : Parser for YOLO-format ground truth.
+
+PIPELINE CORE
+- pipeline.py       : Orchesrates the high-level flow (Data -> Attack -> Evaluate).
+- alpr_interface.py : Wrapper for the commercial ultimateALPR-SDK engine.
+- svg_export.py     : Converts optimized tensors into printable vector graphics.
+- __main__.py       : CLI entry point for 'demo' and 'generate' commands.
+
+
+3. EXECUTION FLOW
+-----------------
+
+1. Initialization: The system loads a configuration and initializes an ensemble of surrogates.
+2. Recognition Target: Ground truth text and plate coordinates are extracted via the XML/YOLO parsers.
+3. Optimization Loop:
+   - Patch parameters (size, position, color, transparency) are initialized.
+   - Gradients are calculated against the surrogate ensemble.
+   - GradCAM heatmaps are used to weight the loss spatially.
+   - Invisible adversarial noise is injected under an LPIPS stealth constraint.
+4. Evaluation: The final adversarial image is passed to the ALPR Interface.
+5. Verification: The commercial SDK performs detection/OCR on the image to measure evasion success.
+6. Export: Results are saved as PNG (visual proof), JSON (metadata), and SVG (printable).
